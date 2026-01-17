@@ -1,0 +1,71 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+  <!-- Basic Page Needs
+  ================================================== -->
+  <meta charset="utf-8">
+  <title>Toko - Djhaw</title>
+
+  <!-- Mobile Specific Metas
+  ================================================== -->
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="description" content="Construction Html5 Template">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <meta name="author" content="Themefisher">
+  <meta name="generator" content="Themefisher Constra HTML Template v1.0">
+  
+  <!-- Themefisher Icon font -->
+  <link rel="stylesheet" href="{% static 'user/plugins/themefisher-font/style.css' %}">
+  <!-- bootstrap.min css -->
+  <link rel="stylesheet" href="{% static 'user/plugins/bootstrap/css/bootstrap.min.css' %}">
+  
+  <!-- Animate css -->
+  <link rel="stylesheet" href="{% static 'user/plugins/animate/animate.css' %}">
+  <!-- Slick Carousel -->
+  <link rel="stylesheet" href="{% static 'user/plugins/slick/slick.css' %}">
+  <link rel="stylesheet" href="{% static 'user/plugins/slick/slick-theme.css' %}">
+  
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="{% static 'user/css/style.css' %}">
+
+</head>
+
+<body id="body">
+
+<section class="signin-page account">
+  <div class="container">
+    <div class="row">
+      <div class="col-md-6 col-md-offset-3">
+        <div class="block text-center">
+          <h2 class="text-center">Buat Akun Baru Anda</h2>
+          <form class="text-left clearfix" method="POST">
+            {% csrf_token %}
+            {% for field in form %}
+              <div class="form-group">
+                {{ field }}
+                {% if field.errors %}
+                  <small class="text-danger">{{ field.errors|striptags }}</small>
+                {% endif %}
+              </div>
+            {% endfor %}
+            
+            <div class="text-center">
+              <button type="submit" class="btn btn-main text-center">Daftar</button>
+            </div>
+          </form>
+          <p class="mt-20">Sudah punya akun? <a href="{% url 'akun:login' %}">Login</a></p>
+          <p><a href="forget-password.html"> Forgot your password?</a></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+    
+{% block extra_js %}
+{% endblock %}
+
+  </body>
+  </html>

@@ -1,0 +1,64 @@
+{% extends "base/base.html" %}
+{% load static %}
+{% block content %}
+<div class="container-fluid">
+    <div class="card bg-gradient-primary text-white shadow mb-4">
+        <div class="card-body text-center">
+            <h1 class="h3 font-weight-bold">Kategori</h1>
+        </div>
+    </div>
+    
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">Daftar Kategori</h6>
+        </div>
+        <div class="card-body">
+            <a href="{% url 'tambah_kategori' %}" class="btn btn-primary mb-3"><span>Tambah Kategori </span><i class="fas fa-plus"></i>  </a>
+            <div class="table-responsive">
+                <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>Nama Kategori</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for kat in kategori %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+                            <td>{{ kat.nama }}</td>
+                            <td>
+                                <a href="{% url 'edit_kategori' kat.id %}" class="btn btn-warning btn-sm">Ubah</a>
+                                <a href="{% url 'hapus_kategori' kat.id %}" class="btn btn-danger btn-sm" onclick="return confirm('Yakin ingin menghapus?')">Hapus</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Scroll to Top Button-->
+<a class="scroll-to-top rounded" href="#page-top">
+    <i class="fas fa-angle-up"></i>
+</a>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'vendor/jquery/jquery.min.js' %}"></script>
+<script src="{% static 'vendor/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+<script src="{% static 'vendor/jquery-easing/jquery.easing.min.js' %}"></script>
+<script src="{% static 'js/sb-admin-2.min.js' %}"></script>
+<script src="{% static 'vendor/chart.js/Chart.min.js' %}"></script>
+<script src="{% static 'js/demo/chart-area-demo.js' %}"></script>
+<script src="{% static 'js/demo/chart-pie-demo.js' %}"></script>
+<!-- Page level plugins -->
+<script src="{% static 'vendor/datatables/jquery.dataTables.min.js' %}"></script>
+<script src="{% static 'vendor/datatables/dataTables.bootstrap4.min.js' %}"></script>
+
+<!-- Page level custom scripts -->
+<script src="{% static 'js/demo/datatables-demo.js' %}"></script>
+{% endblock %}

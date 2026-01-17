@@ -1,0 +1,69 @@
+{% extends 'base/home.html' %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="content">
+                    <h1 class="page-name text-primary">Pembayaran Pesanan</h1>
+                    <ol class="breadcrumb">
+                        <li><a href="{% url 'home:index' %}">Home</a></li>
+                        <li><a href="{% url 'home:user_orders' %}">Pesanan Saya</a></li>
+                        <li class="active">Pembayaran</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card">
+                <div class="card-header">
+                    <h4>Detail Pesanan: {{ order.kode_invoice }}</h4>
+                </div>
+                <div class="card-body">
+                    <p><strong>Total Bayar:</strong> Rp. {{ order.total_bayar }}</p>
+                    <p><strong>Status:</strong> {{ order.get_status_pembayaran_display }}</p>
+                    <button id="pay-button" class="btn btn-primary">Bayar Sekarang</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://app.sandbox.midtrans.com/snap/snap.js" data-client-key="{{ midtrans_client_key }}"></script>
+<script>
+document.getElementById('pay-button').onclick = function(){
+    snap.pay('{{ order.snap_token }}', {
+        onSuccess: function(result){
+            console.log('success', result);
+            // Hanya redirect ke payment_success jika benar-benar sukses
+            window.location.href = "{% url 'order:payment_success' %}?order_id={{ order.kode_invoice }}";
+        },
+        onPending: function(result){
+            console.log('pending', result);
+            // Redirect ke halaman pesanan dengan pesan pending
+            alert('Pembayaran sedang diproses. Silakan selesaikan pembayaran Anda.');
+            window.location.href = "{% url 'home:user_orders' %}";
+        },
+        onError: function(result){
+            console.log('error', result);
+            alert('Pembayaran gagal. Silakan coba lagi.');
+            // Tetap di halaman ini agar bisa coba lagi
+        },
+        onClose: function(){
+            console.log('customer closed the popup without finishing the payment');
+            // Jangan langsung redirect ke payment_success!
+            // Tampilkan pesan dan tetap di halaman pesanan
+            alert('Anda menutup popup pembayaran. Pesanan Anda masih tersimpan, silakan lanjutkan pembayaran dari halaman Pesanan Saya.');
+            window.location.href = "{% url 'home:user_orders' %}";
+        }
+    });
+};
+</script>
+
+{% endblock %}

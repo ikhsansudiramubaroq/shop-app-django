@@ -1,0 +1,16 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <title>Edit Profil</title>
+</head>
+<body>
+    <h2>Edit Profil</h2>
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Simpan Perubahan</button>
+    </form>
+    <a href="{% url 'akun:profile' %}">Kembali ke Profil</a>
+</body>
+</html>

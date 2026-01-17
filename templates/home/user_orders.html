@@ -1,0 +1,134 @@
+{% extends 'base/home.html' %}
+{% load humanize %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="content">
+                    <h1 class="page-name text-primary">Pesanan Saya</h1>
+                    <ol class="breadcrumb">
+                        <li><a href="{% url 'home:index' %}">Home</a></li>
+                        <li class="active">Pesanan Saya</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-12">
+            <h3>Riwayat Pesanan</h3>
+            {% if user_orders %}
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Kode Invoice</th>
+                                <th>Total Harga</th>
+                                <th>Ongkos Kirim</th>
+                                <th>Total Bayar</th>
+                                <th>Status Pembayaran</th>
+                                <th>Tanggal</th>
+                                <th>Detail</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in user_orders %}
+                            <tr>
+                                <td>{{ order.kode_invoice }}</td>
+                                <td>Rp. {{ order.total_harga }}</td>
+                                <td>Rp. {{ order.total_ongkir }}</td>
+                                <td>Rp. {{ order.total_bayar }}</td>
+                                <td>
+                                    {% if order.status_pembayaran == 'paid' %}
+                                        <span class="badge badge-success">Sudah Dibayar</span>
+                                    {% elif order.status_pembayaran == 'pending' %}
+                                        <span class="badge badge-warning">Menunggu Pembayaran</span>
+                                    {% elif order.status_pembayaran == 'unpaid' %}
+                                        <span class="badge badge-danger">Belum Dibayar</span>
+                                    {% else %}
+                                        <span class="badge badge-secondary">{{ order.get_status_pembayaran_display }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ order.created_at|date:"d M Y H:i" }}</td>
+                                <td>
+                                    <button class="btn btn-sm btn-info" onclick="showOrderDetail({{ order.id }})">Lihat Detail</button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p>Anda belum memiliki pesanan.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Modal for Order Detail -->
+<div class="modal fade" id="orderDetailModal" tabindex="-1" role="dialog" aria-labelledby="orderDetailModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="orderDetailModalLabel">Detail Pesanan</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body" id="orderDetailContent">
+                <!-- Order details will be loaded here -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+function showOrderDetail(orderId) {
+    $.ajax({
+        url: '{% url "home:order_detail" 0 %}'.replace('0', orderId),
+        type: 'GET',
+        success: function(data) {
+            let content = `
+                <p><strong>Kode Invoice:</strong> ${data.kode_invoice}</p>
+                <p><strong>Total Harga:</strong> Rp. ${data.total_harga.toLocaleString()}</p>
+                <p><strong>Ongkos Kirim:</strong> Rp. ${data.total_ongkir.toLocaleString()}</p>
+                <p><strong>Total Bayar:</strong> Rp. ${data.total_bayar.toLocaleString()}</p>
+                <p><strong>Status Pembayaran:</strong> ${data.status_pembayaran_display}</p>
+                <p><strong>Tanggal:</strong> ${data.created_at}</p>
+            `;
+            if (data.payment_type) {
+                content += `<p><strong>Tipe Pembayaran:</strong> ${data.payment_type}</p>`;
+            }
+            if (data.bank) {
+                content += `<p><strong>Bank:</strong> ${data.bank}</p>`;
+            }
+            if (data.va_number) {
+                content += `<p><strong>VA Number:</strong> ${data.va_number}</p>`;
+            }
+            if (data.midtrans_transaction_id) {
+                content += `<p><strong>Transaction ID:</strong> ${data.midtrans_transaction_id}</p>`;
+            }
+            content += '<h5>Items:</h5><ul>';
+            data.items.forEach(item => {
+                content += `<li>${item.produk_nama} - Qty: ${item.qty} - Harga: Rp. ${item.harga_satuan.toLocaleString()} - Subtotal: Rp. ${item.subtotal.toLocaleString()}</li>`;
+            });
+            content += '</ul>';
+            if (data.status_pembayaran === 'pending') {
+                content += `<a href="/order/payment/${orderId}" class="btn btn-primary">Bayar Sekarang</a>`;
+            }
+            $('#orderDetailContent').html(content);
+            $('#orderDetailModal').modal('show');
+        },
+        error: function() {
+            alert('Gagal memuat detail pesanan.');
+        }
+    });
+}
+</script>
+{% endblock %}

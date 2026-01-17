@@ -1,0 +1,107 @@
+{% extends "base/base.html" %}
+{% load static %}
+{% block content %}
+<div class="container-fluid">
+    <div class="card bg-gradient-primary text-white shadow mb-4">
+        <div class="card-body text-center">
+            <h1 class="h3 font-weight-bold">Tambah Produk</h1>
+        </div>
+    </div>
+
+    <!-- Card Form Produk -->
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">
+                <!-- merubah judul menjadi tambah/edit sesuai dengan aksi yang dilakukan user-->
+                {% if form.instance.id %}Edit{% else %}Tambah{% endif %} Produk
+            </h6>
+        </div>
+        <div class="card-body">
+            <!-- Jika ada error, tampilkan alert -->
+            {% if form.errors %}
+            <div class="alert alert-danger">
+                <ul>
+                    {% for field in form %}
+                        {% for error in field.errors %}
+                            <li>{{ field.label }}: {{ error }}</li>
+                        {% endfor %}
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            <!-- Formulir Produk -->
+            <form method="POST" enctype="multipart/form-data">
+    {% csrf_token %}
+    
+    <!-- Nama Produk -->
+    <div class="form-group row">
+        <label for="id_nama" class="col-md-3 col-form-label">Nama Produk</label>
+        <div class="col-md-9">
+            {{ form.nama }}
+        </div>
+    </div>
+
+    <!-- Kategori -->
+    <div class="form-group row">
+        <label for="id_kategori" class="col-md-3 col-form-label">Kategori</label>
+        <div class="col-md-9">
+            {{ form.kategori }}
+        </div>
+    </div>
+
+    <!-- Harga -->
+    <div class="form-group row">
+        <label for="id_harga" class="col-md-3 col-form-label">Harga</label>
+        <div class="col-md-9">
+            {{ form.harga }}
+        </div>
+    </div>
+
+    <!-- Stok -->
+    <div class="form-group row">
+        <label for="id_stok" class="col-md-3 col-form-label">Stok</label>
+        <div class="col-md-9">
+            {{ form.stok }}
+        </div>
+    </div>
+
+    <!-- Deskripsi -->
+    <div class="form-group row">
+        <label for="id_deskripsi" class="col-md-3 col-form-label">Deskripsi</label>
+        <div class="col-md-9">
+            {{ form.deskripsi }}
+        </div>
+    </div>
+
+    <!-- Gambar -->
+    <div class="form-group row">
+        <label class="col-md-3 col-form-label" for="id_gambar">Gambar Produk</label>
+        <div class="col-md-9">
+            {{ form.gambar }}
+        </div>
+    </div>
+    
+
+    <!-- Tombol Submit -->
+    <div class="form-group row">
+        <div class="col-md-9 offset-md-3">
+            <button type="submit" class="btn btn-primary">Simpan</button>
+            <a href="{% url 'daftar_produk' %}" class="btn btn-secondary">Kembali</a>
+        </div>
+    </div>
+</form>
+
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script src="{% static 'vendor/jquery/jquery.min.js' %}"></script>
+<script src="{% static 'vendor/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+<script src="{% static 'vendor/jquery-easing/jquery.easing.min.js' %}"></script>
+<script src="{% static 'js/sb-admin-2.min.js' %}"></script>
+<script src="{% static 'vendor/chart.js/Chart.min.js' %}"></script>
+<script src="{% static 'js/demo/chart-area-demo.js' %}"></script>
+<script src="{% static 'js/demo/chart-pie-demo.js' %}"></script>
+{% endblock %}

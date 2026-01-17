@@ -1,0 +1,284 @@
+{% extends 'base/home.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block content %}
+<div class="page-wrapper">
+   <div class="checkout shopping">
+      <div class="container">
+         <form method="POST" class="checkout-form" id="checkout-form">
+            {% csrf_token %}
+            <div class="row">
+               <!-- Alamat Pengiriman -->
+               <div class="col-md-8">
+                  <div class="block billing-details">
+                     <h4 class="widget-title">Detail Alamat</h4>
+                     <div class="form-group">
+                        <label for="full_name">Nama Lengkap</label>
+                        <input type="text" class="form-control" value="{{ user.full_name }}" disabled>
+                     </div>
+                     <div class="form-group">
+                        <label for="user_address">Alamat</label>
+                        <input type="text" class="form-control" value="{{ profile.address }}" readonly>
+                     </div>
+                     <div class="checkout-country-code clearfix">
+                        <div class="form-group">
+                           <label for="user_post_code">Kode Pos</label>
+                           <input type="text" class="form-control" id="zip_code" value="{{ profile.zip_code }}" readonly>
+                        </div>
+                        <div class="form-group">
+                           <label for="user_city">Kota</label>
+                           <select id="city-select" class="form-control">
+                              <option value="">Pilih Kota</option>
+                           </select>
+                        </div>
+                     </div>
+                     <div class="form-group">
+                        <label for="user_country">Provinsi</label>
+                        <select id="province-select" class="form-control">
+                           <option value="">Pilih Provinsi</option>
+                        </select>
+                     </div>
+                     <input type="hidden" id="city_id" value="{{ profile.city_id }}">
+                     <input type="hidden" id="province_name" value="{{ profile.province }}">
+                     <input type="hidden" id="city_name" value="{{ profile.city }}">
+                  </div>
+
+                  <!-- Form Pembayaran -->
+                  <div class="block mt-4">
+                     <h4 class="widget-title">Pembayaran</h4>
+                     <p>Pembayaran dilakukan dengan Midtrans (Snap)</p>
+                     <div class="checkout-product-details">
+                        <div class="payment">
+                           <div class="card-details">
+                              <div class="text-center mt-4">
+                                 <button type="button" id="pay-button" class="btn btn-main">Bayar Sekarang</button>
+                              </div>
+                           </div>
+                        </div>
+                     </div>
+                  </div>
+               </div>
+
+               <!-- Ringkasan Pesanan -->
+               <div class="col-md-4">
+                  <div class="product-checkout-details">
+                     <div class="block">
+                        <h4 class="widget-title">Detail Pesanan</h4>
+                        {% for item in cart_items %}
+                        <div class="media product-card mb-2">
+                           <a class="pull-left mr-3" href="#">
+                              <img class="media-object" src="{{ item.produk.gambar.url }}" alt="{{ item.produk.nama }}" width="70">
+                           </a>
+                           <div class="media-body">
+                              <h5 class="media-heading">{{ item.produk.nama }}</h5>
+                              <p>{{ item.qty }} x Rp. {{ item.produk.harga|floatformat:0|intcomma }}</p>
+                              <strong>Rp. {{ item.subtotal|floatformat:0|intcomma }}</strong>
+                           </div>
+                        </div>
+                        {% endfor %}
+                        <hr>
+                        <ul class="summary-prices">
+                           <li><span>Subtotal:</span><span class="price">Rp. {{ total_harga|floatformat:0|intcomma }}</span></li>
+                           <li><span>Kurir:</span><span>JNE (REG)</span></li>
+                           <li><span>Ongkos Kirim:</span><span>Rp. {{ total_ongkir|floatformat:0|intcomma }}</span></li>
+                        </ul>
+                        <div class="summary-total">
+                           <span>Total Bayar:</span>
+                           <span>Rp. {{ total_bayar|floatformat:0|intcomma }}</span>
+                        </div>
+                     </div>
+                  </div>
+               </div>
+            </div>
+         </form>
+      </div>
+   </div>
+</div>
+
+{% endblock %}
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const provinceSelect = document.getElementById('province-select');
+    const citySelect = document.getElementById('city-select');
+    const cityIdInput = document.getElementById('city_id');
+    const provinceNameInput = document.getElementById('province_name');
+    const cityNameInput = document.getElementById('city_name');
+    const zipCodeInput = document.getElementById('zip_code');
+
+    // Load provinces
+    fetch("{% url 'order:get_provinces' %}")
+        .then(res => res.json())
+        .then(data => {
+            data.provinces.forEach(province => {
+                const option = document.createElement("option");
+                option.value = province.province_id;
+                option.text = province.province;
+                if (province.province === provinceNameInput.value) {
+                    option.selected = true;
+                }
+                provinceSelect.appendChild(option);
+            });
+
+            if (provinceNameInput.value) {
+                loadCities(provinceSelect.value, cityNameInput.value);
+            }
+        });
+
+    provinceSelect.addEventListener('change', function () {
+        provinceNameInput.value = this.options[this.selectedIndex].text;
+        loadCities(this.value, null);
+    });
+
+    function loadCities(provinceId, selectedCityName = null) {
+        fetch(`{% url 'order:get_cities' %}?province_id=${provinceId}`)
+            .then(res => res.json())
+            .then(data => {
+                citySelect.innerHTML = '<option value="">-- Pilih Kota/Kabupaten --</option>';
+                data.cities.forEach(city => {
+                    const option = document.createElement("option");
+                    option.value = city.city_id;
+                    option.text = city.city_name;
+                    if (selectedCityName && city.city_name === selectedCityName) {
+                        option.selected = true;
+                    }
+                    citySelect.appendChild(option);
+                });
+
+                citySelect.addEventListener('change', function () {
+                    const selectedCity = this.options[this.selectedIndex];
+                    cityNameInput.value = selectedCity.text;
+                    cityIdInput.value = selectedCity.value;
+
+                    // Update profile with selected city
+                    updateProfileCity(selectedCity.value, provinceNameInput.value, selectedCity.text);
+
+                    // Recalculate shipping
+                    recalculateShipping();
+                });
+
+                if (selectedCityName) {
+                    const selectedCity = data.cities.find(c => c.city_name === selectedCityName);
+                    if (selectedCity) {
+                        cityIdInput.value = selectedCity.city_id;
+                    }
+                }
+            });
+    }
+
+    function recalculateShipping() {
+        const cityId = cityIdInput.value;
+        const weight = {{ total_berat|default:0 }};
+        if (cityId && weight) {
+            fetch(`/order/get-ongkir/?city_id=${cityId}&weight=${weight}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.ongkir) {
+                        // Update the shipping cost display
+                        const ongkirElement = document.querySelector('.summary-prices li:nth-child(3) span:last-child');
+                        if (ongkirElement) {
+                            ongkirElement.textContent = `Rp. ${data.ongkir.toLocaleString('id-ID')}`;
+                        }
+                        // Update total
+                        const subtotal = {{ total_harga }};
+                        const total = subtotal + data.ongkir;
+                        const totalElement = document.querySelector('.summary-total span:last-child');
+                        if (totalElement) {
+                            totalElement.textContent = `Rp. ${total.toLocaleString('id-ID')}`;
+                        }
+                        // Store ongkir for later use
+                        window.currentOngkir = data.ongkir;
+                        window.currentTotal = total;
+                    }
+                });
+        }
+    }
+
+    function updateProfileCity(cityId, provinceName, cityName) {
+        fetch("{% url 'order:update_profile_city' %}", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: JSON.stringify({
+                city_id: cityId,
+                province_name: provinceName,
+                city_name: cityName
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (!data.success) {
+                console.error('Failed to update profile city:', data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Error updating profile city:', error);
+        });
+    }
+});
+</script>
+
+<!-- Midtrans Snap Script -->
+<script src="https://app.sandbox.midtrans.com/snap/snap.js" data-client-key="{{ midtrans_client_key }}"></script>
+<script>
+document.getElementById('pay-button').addEventListener('click', function(e) {
+    e.preventDefault();
+    
+    const payButton = this;
+    payButton.disabled = true;
+    payButton.textContent = 'Memproses...';
+    
+    // Panggil API untuk membuat transaksi
+    fetch("{% url 'order:create_transaction' %}", {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': '{{ csrf_token }}'
+        },
+        body: JSON.stringify({})
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.error) {
+            alert('Error: ' + data.error);
+            payButton.disabled = false;
+            payButton.textContent = 'Bayar Sekarang';
+            return;
+        }
+        
+        // Buka popup Midtrans Snap
+        snap.pay(data.token, {
+            onSuccess: function(result) {
+                console.log('success', result);
+                window.location.href = "{% url 'order:payment_success' %}?order_id=" + result.order_id;
+            },
+            onPending: function(result) {
+                console.log('pending', result);
+                alert('Pembayaran sedang diproses. Silakan selesaikan pembayaran Anda.');
+                window.location.href = "{% url 'home:user_orders' %}";
+            },
+            onError: function(result) {
+                console.log('error', result);
+                alert('Pembayaran gagal. Silakan coba lagi.');
+                payButton.disabled = false;
+                payButton.textContent = 'Bayar Sekarang';
+            },
+            onClose: function() {
+                console.log('customer closed the popup without finishing the payment');
+                alert('Anda menutup popup pembayaran. Pesanan Anda masih tersimpan, silakan lanjutkan pembayaran dari halaman Pesanan Saya.');
+                window.location.href = "{% url 'home:user_orders' %}";
+            }
+        });
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Terjadi kesalahan. Silakan coba lagi.');
+        payButton.disabled = false;
+        payButton.textContent = 'Bayar Sekarang';
+    });
+});
+</script>
+

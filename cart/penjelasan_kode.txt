@@ -1,0 +1,16 @@
+📌 NOTE: Context_Processor.py
+----- fungi context agar memudahkan mengirim fungsi pada semua templates -------
+=================================================
+📂 settings.py (penting : Tambahkan di settings)
+=================================================
+✅ from models : mengambil data/ field dari models
+✅ list kosong '[]'/ 'array' : tidak cocok untuk penghitungan harga maka diberi nilai 0
+✅ nilai nol '0' : nilai 0 untuk penghitungan harga/angka 
+✅ kenapat cart_items tidak '0' ? : karena cart_items berisi namaproduk,harga,qty dll 
+✅ if request.user.is_authenticated: cek user sudah login/belum 
+📌 NOTE: Models.py
+✅ Dengan menggunakan @property untuk menghitung subtotal, kita memindahkan logika perhitungan ini ke dalam model
+✅ fungsi @property subtotal ditampilkan pada Context_Processor pada fungsi variabel 'cart_items'
+📌 NOTE: Urls.py
+
+📌 NOTE: Views.py

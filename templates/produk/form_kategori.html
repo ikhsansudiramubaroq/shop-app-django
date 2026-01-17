@@ -1,0 +1,57 @@
+{% extends "base/base.html" %}
+{% load static%}
+{% block content %}
+<div class="container-fluid">
+    <!-- Judul Halaman -->
+    <h1 class="h3 mb-4 text-gray-800">Kategori</h1>
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <!-- merubah judul menjadi tambah/edit sesuai dengan aksi yang dilakukan user-->
+                    {% if form.instance.id %}Edit{% else %}Tambah{% endif %} Kategori
+                </h6>
+            </div>
+            <div class="card-body">
+                <!-- Jika ada error, tampilkan alert -->
+            {% if form.errors %}
+            <div class="alert alert-danger">
+                <ul>
+                    {% for field in form %}
+                        {% for error in field.errors %}
+                            <li>{{ field.label }}: {{ error }}</li>
+                        {% endfor %}
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            <!-- form kategori -->
+            <form method="post">
+                {% csrf_token %}
+                <!-- Nama Kategori -->
+                <div class="form-group">
+                    <label for="nama_kategori">Nama Kategori</label>
+                    {{ form.nama }}
+                </div>
+                <button type="submit" class="btn btn-success">Simpan</button>
+                <a href="{% url 'daftar_kategori' %}" class="btn btn-secondary">Batal</a>
+            </form>
+            </div>
+        </div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'vendor/jquery/jquery.min.js' %}"></script>
+<script src="{% static 'vendor/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+<script src="{% static 'vendor/jquery-easing/jquery.easing.min.js' %}"></script>
+<script src="{% static 'js/sb-admin-2.min.js' %}"></script>
+<script src="{% static 'vendor/chart.js/Chart.min.js' %}"></script>
+<script src="{% static 'js/demo/chart-area-demo.js' %}"></script>
+<script src="{% static 'js/demo/chart-pie-demo.js' %}"></script>
+<!-- Page level plugins -->
+<script src="{% static 'vendor/datatables/jquery.dataTables.min.js' %}"></script>
+<script src="{% static 'vendor/datatables/dataTables.bootstrap4.min.js' %}"></script>
+
+<!-- Page level custom scripts -->
+<script src="{% static 'js/demo/datatables-demo.js' %}"></script>
+{% endblock %}

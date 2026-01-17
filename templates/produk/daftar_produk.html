@@ -1,0 +1,105 @@
+{% extends "base/base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="card bg-gradient-primary text-white shadow mb-4">
+        <div class="card-body text-center">
+            <h1 class="h3 font-weight-bold">Produk</h1>
+        </div>
+    </div>
+    
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">Daftar Produk</h6>
+        </div>
+        <div class="card-body">
+            <a href="{% url 'tambah_produk' %}" class="btn btn-primary mb-3"><span>Tambah Produk </span><i class="fas fa-plus"></i></a>
+            <form method="GET" class="form-inline mb-3">
+                <label for="kategori">Filter Kategori </label>
+                <select name="kategori" class="form-control mr-2 ml-2">
+                    <option value="">Semua</option>
+                    {% for kategori in kategori_list %}
+                    <option value="{{ kategori.nama }}" {% if kategori.nama == request.GET.kategori %}selected{% endif %}>
+                        {{ kategori.nama }}
+                    </option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="form-control">Filter</button>
+            </form>
+            <div class="table-responsive">
+                <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>Nama</th>
+                            <th>Kategori</th>
+                            <th>Harga</th>
+                            <th>Berat</th>
+                            <th>Stok</th>
+                            <th>Status</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for produk in produk_list %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>  <!-- Nomor Urut -->
+                            <td>{{ produk.nama }}</td>
+                            <td>{{ produk.kategori.nama }}</td>
+                            <td>Rp. {{ produk.harga|floatformat:0|intcomma }}</td>
+                            <td>{{ produk.berat }}</td>
+                            <td>{{ produk.stok }}</td>
+                            <td>
+                                {% if produk.status %}
+                                    <span class="badge badge-pill badge-success p-2 w-75">Aktif</span>
+                                {% else %}
+                                    <span class="badge badge-pill badge-danger p-2 w-75">Nonaktif</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{% url 'edit_produk' produk.id %}" class="btn btn-warning btn-sm">Edit</a> |
+                                <a href="{% url 'detail_produk' produk.id %}" class="btn btn-primary btn-sm">Detail</a> |
+                                {% if produk.status %}
+                                    <a href="{% url 'nonaktifkan_produk' produk.id %}" class="btn btn-danger btn-sm" 
+                                    onclick="return confirm('Nonaktifkan produk ini?')">Nonaktifkan</a>
+                                {% else %}
+                                    <a href="{% url 'aktifkan_produk' produk.id %}" class="btn btn-success btn-sm" 
+                                    onclick="return confirm('Aktifkan produk ini?')">Aktifkan</a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5">Tidak ada produk yang tersedia.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Scroll to Top Button-->
+<a class="scroll-to-top rounded" href="#page-top">
+    <i class="fas fa-angle-up"></i>
+</a>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'vendor/jquery/jquery.min.js' %}"></script>
+<script src="{% static 'vendor/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+<script src="{% static 'vendor/jquery-easing/jquery.easing.min.js' %}"></script>
+<script src="{% static 'js/sb-admin-2.min.js' %}"></script>
+<script src="{% static 'vendor/chart.js/Chart.min.js' %}"></script>
+<script src="{% static 'js/demo/chart-area-demo.js' %}"></script>
+<script src="{% static 'js/demo/chart-pie-demo.js' %}"></script>
+<!-- Page level plugins -->
+<script src="{% static 'vendor/datatables/jquery.dataTables.min.js' %}"></script>
+<script src="{% static 'vendor/datatables/dataTables.bootstrap4.min.js' %}"></script>
+
+<!-- Page level custom scripts -->
+<script src="{% static 'js/demo/datatables-demo.js' %}"></script>
+{% endblock %}

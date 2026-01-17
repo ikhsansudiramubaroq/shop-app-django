@@ -1,0 +1,139 @@
+{% extends 'base/home.html' %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="content">
+                    <h1 class="page-name text-primary">Profile Saya</h1>
+                    <ol class="breadcrumb">
+                        <li><a href="{% url 'home:index' %}">Home</a></li>
+                        <li class="active">Profile Saya</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <h3>Informasi Profil</h3>
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                <div class="form-group">
+                    <label>Foto Profil:</label><br>
+                    {% if user_profile.photo %}
+                        <img src="{{ user_profile.photo.url }}" alt="Foto Profil" width="100" style="border-radius: 50%; object-fit: cover;">
+                    {% else %}
+                        <img src="/media/media/gambar/default_user.jpeg" alt="Default Foto" width="100" style="border-radius: 50%; object-fit: cover;">
+                    {% endif %}
+                    <input type="file" name="photo" class="form-control mt-2">
+                </div>
+
+                <div class="form-group">
+                    <label>Provinsi:</label>
+                    <select id="province-select" class="form-control">
+                        <option value="">Pilih Provinsi</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Kota:</label>
+                    <select id="city-select" class="form-control">
+                        <option value="">Pilih Kota</option>
+                    </select>
+                </div>
+
+                <input type="hidden" name="province" id="province-hidden" value="{{ user_profile.province }}">
+                <input type="hidden" name="city" id="city-hidden" value="{{ user_profile.city }}">
+                <input type="hidden" name="city_id" value="{{ user_profile.city_id }}">
+
+                
+                <div class="form-group">
+                    <label>Kode Pos:</label>
+                    {{ form.zip_code }}
+                </div>
+
+                <div class="form-group">
+                    <label>Alamat:</label>
+                    {{ form.address }}
+                </div>
+
+                <button type="submit" class="btn btn-primary mb-3">Simpan Perubahan</button>
+                <a href="{% url 'home:user_orders' %}" class="btn btn-secondary mb-3">Lihat Pesanan Saya</a>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const provinceSelect = document.getElementById('province-select');
+    const citySelect = document.getElementById('city-select');
+    const provinceHidden = document.getElementById('province-hidden');
+    const cityHidden = document.getElementById('city-hidden');
+
+    fetch("{% url 'home:get_provinces' %}")
+        .then(res => res.json())
+        .then(data => {
+            data.forEach(province => {
+                const option = document.createElement("option");
+                option.value = province.province_id;
+                option.text = province.province;
+                if (province.province === provinceHidden.value) {
+                    option.selected = true;
+                }
+                provinceSelect.appendChild(option);
+            });
+
+            if (provinceHidden.value) {
+                loadCities(provinceSelect.value, cityHidden.value);
+            }
+        });
+
+    provinceSelect.addEventListener('change', function () {
+        provinceHidden.value = this.options[this.selectedIndex].text;
+        loadCities(this.value, null);
+    });
+
+    function loadCities(provinceId, selectedCityName = null) {
+        // Gunakan URL yang konsisten dengan home/urls.py
+        fetch(`{% url 'home:get_cities' 0 %}`.replace('0', provinceId))
+            .then(res => res.json())
+            .then(data => {
+                citySelect.innerHTML = '<option value="">-- Pilih Kota/Kabupaten --</option>';
+                data.forEach(city => {
+                    const option = document.createElement("option");
+                    option.value = city.city_id;
+                    option.text = city.city_name;
+                    if (selectedCityName && city.city_name === selectedCityName) {
+                        option.selected = true;
+                    }
+                    citySelect.appendChild(option);
+                });
+
+                citySelect.addEventListener('change', function () {
+                    const selectedCity = this.options[this.selectedIndex];
+                    cityHidden.value = selectedCity.text;
+
+                    // Update hidden input dan input teks city_id
+                    const cityId = selectedCity.value;
+                    document.querySelectorAll("input[name='city_id']").forEach(input => {
+                        input.value = cityId;
+                    });
+                });
+
+
+                if (selectedCityName) {
+                    document.querySelector("input[name='city_id']").value = data.find(c => c.city_name === selectedCityName)?.city_id || '';
+                }
+            });
+    }
+});
+</script>
+{% endblock %}

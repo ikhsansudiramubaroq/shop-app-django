@@ -1,0 +1,43 @@
+📌 NOTE: Admin.py
+✅ admin.py digunakan untuk register model kedalam admin interface atau djangoadmin
+✅ "class CustomUserAdmin(UserAdmin):" adalah class turunan dari UserAdmin
+✅ "list_display" adalah atribut apa saja yg akan ditampilkan di halaman admin
+✅ "search_fields" befungsi untuk pencarian data berdasarkan apa
+✅ "admin.site.register(User, CustomUserAdmin)" adalah register model user ke admindjango dengan 
+    konfigurasi tampilan dari CustomUserAdmin.
+✅ "class ProfileAdmin(admin.ModelAdmin):" class turunan dari model.admin karena bukan model auth 
+    bawaan django seperti halnya dengan admin.site.register
+
+📌 NOTE: Context Processor
+✅ Context processor adalah fungsi Python yang mengembalikan dictionary, tidak perlu ngirim manual ke setiap view
+    jika ingin menampilkan data user
+✅ dan mengambil data profile dari return pada contex yaitu 'user_profile' 
+    contoh memanggil di template {{ user_profile.full_name }}
+=================================================
+📂 settings.py (penting : Tambahkan di settings)
+=================================================
+
+📌 NOTE: Forms.py
+📌 alur form.py 
+ 1. ketika user masuk ke halaman misal register maka, dari view->memanggil form di view-> render ke templates-> templates menampilkan form
+ 2. ketika user submit maka, data dikirim ke view dengan method POST->memasukkan ke form-> jika valid maka view masukkan data ke database
+✅ UserCreationForm: Sudah punya validasi password 1 dan 2 secara default untuk register (bawaan django)
+✅ AuthenticationForm : Sudah punya validasi untuk form login (bawaan django)
+✅ Meta class: digunakan untuk menghubungkan form dengan model tertentu (model user)
+✅ Widget dan attrs: dipakai untuk memberi class Bootstrap agar tampilan form lebih modern dan responsif.
+
+📌 NOTE: Models.py
+📌 class user adalah model utama untuk struktur pengguna dan class usermanager itu untuk mengatur user
+--- LOGIC : user adalah formulir dan usermanager adalah petugas yang mengisi formulir agar sesuai prosedur ---
+✅ class user adalah class turunan yang mewarisi (abstractuser) yang artinya abstractuser memiliki field standar seperti password,las_login,is_superuser
+dan bisa dimodifikasi seperti tambahkan role,full_name dll
+✅ class usermanager digunakan untuk mengatur membuat user dan merupakan class turunan yang mewarisi (baseusermanager) lalu memiliki 2 fungsi yaitu
+untuk membuat userbiasa dan membuat superuser (admin)
+✅ Django akan pakai UserManager sebagai pengatur (manager) dari class User. pada fungsi
+  objects = usermanager() di Models
+✅ pada fungsi create_user terdapat self.model yang artinya django mengetahui kalau itu adalah class user
+yang sudah digunakan pada class user bagian objects
+✅ Field role hanya bisa diisi dengan nilai yang ada di ROLE_CHOICES.
+
+📌 NOTE : Views.py
+
